@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MealCraft — Monthly Meal Plans</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #fdf6ec;
+    --warm: #f5e6cc;
+    --rust: #c0441e;
+    --rust-dark: #9a3515;
+    --rust-light: #e8704a;
+    --charcoal: #1e1a16;
+    --brown: #5c3d2e;
+    --muted: #8c7b6e;
+    --green: #4a7c59;
+    --green-light: #6aad7e;
+    --gold: #c9932a;
+    --white: #fffaf4;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--charcoal);
+    padding: 18px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--cream);
+    letter-spacing: 0.02em;
+  }
+  .logo span { color: var(--rust-light); }
+  .nav-tabs { display: flex; gap: 6px; }
+  .nav-tab {
+    background: none; border: none;
+    color: var(--muted); font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem; font-weight: 500;
+    padding: 8px 18px; border-radius: 20px;
+    cursor: pointer; transition: all 0.2s;
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .nav-tab:hover { color: var(--cream); background: rgba(255,255,255,0.08); }
+  .nav-tab.active { background: var(--rust); color: white; }
+
+  /* HERO */
+  .hero {
+    background: var(--charcoal);
+    padding: 70px 40px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 100%, #c0441e22 0%, transparent 70%);
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    color: var(--cream);
+    line-height: 1.1;
+    position: relative;
+  }
+  .hero h1 em { color: var(--rust-light); font-style: italic; }
+  .hero p {
+    color: var(--muted); margin-top: 16px;
+    font-size: 1.05rem; font-weight: 300;
+    position: relative;
+  }
+
+  /* SECTIONS */
+  .section { padding: 60px 40px; max-width: 1100px; margin: 0 auto; }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; color: var(--charcoal);
+    margin-bottom: 8px;
+  }
+  .section-sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 36px; }
+  .divider {
+    width: 50px; height: 3px;
+    background: var(--rust); margin: 12px 0 32px;
+  }
+
+  /* MENU */
+  .day-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+  .day-tab {
+    padding: 9px 20px; border-radius: 24px;
+    border: 2px solid var(--warm);
+    background: white; color: var(--brown);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    letter-spacing: 0.03em;
+  }
+  .day-tab:hover { border-color: var(--rust); color: var(--rust); }
+  .day-tab.active { background: var(--rust); border-color: var(--rust); color: white; }
+
+  .meal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media(max-width:700px){ .meal-grid { grid-template-columns: 1fr; } }
+
+  .meal-card {
+    background: white;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 2px 12px rgba(30,26,22,0.07);
+    border-top: 4px solid transparent;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .meal-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(30,26,22,0.12); }
+  .meal-card.breakfast { border-top-color: var(--gold); }
+  .meal-card.lunch { border-top-color: var(--green); }
+  .meal-card.dinner { border-top-color: var(--rust); }
+
+  .meal-label {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .meal-card.breakfast .meal-label { color: var(--gold); }
+  .meal-card.lunch .meal-label { color: var(--green); }
+  .meal-card.dinner .meal-label { color: var(--rust); }
+
+  .meal-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem; color: var(--charcoal);
+    margin-bottom: 6px;
+  }
+  .meal-type {
+    display: inline-block; font-size: 0.75rem;
+    padding: 3px 10px; border-radius: 12px;
+    font-weight: 500;
+  }
+  .meal-type.veg { background: #e8f5eb; color: var(--green); }
+  .meal-type.nonveg { background: #fdeee9; color: var(--rust); }
+
+  /* PLANS */
+  .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  @media(max-width:750px){ .plans-grid { grid-template-columns: 1fr; } }
+
+  .plan-card {
+    background: white; border-radius: 18px;
+    padding: 32px 28px;
+    box-shadow: 0 2px 16px rgba(30,26,22,0.08);
+    border: 2px solid transparent;
+    cursor: pointer; transition: all 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .plan-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(30,26,22,0.15); }
+  .plan-card.selected { border-color: var(--rust); box-shadow: 0 0 0 4px rgba(192,68,30,0.12); }
+  .plan-card.popular::before {
+    content: 'Most Popular';
+    position: absolute; top: 16px; right: -28px;
+    background: var(--rust); color: white;
+    font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 5px 36px; transform: rotate(45deg);
+  }
+
+  .plan-icon { font-size: 2.2rem; margin-bottom: 16px; }
+  .plan-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; color: var(--charcoal);
+    margin-bottom: 4px;
+  }
+  .plan-price {
+    font-size: 2rem; font-weight: 700;
+    color: var(--rust); margin: 12px 0;
+  }
+  .plan-price span { font-size: 1rem; color: var(--muted); font-weight: 400; }
+  .plan-features { list-style: none; }
+  .plan-features li {
+    font-size: 0.9rem; color: var(--brown);
+    padding: 6px 0; border-bottom: 1px solid var(--warm);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .plan-features li:last-child { border: none; }
+  .plan-features li::before { content: '✓'; color: var(--green); font-weight: 700; }
+
+  .select-btn {
+    width: 100%; margin-top: 20px;
+    padding: 12px; border-radius: 10px;
+    border: 2px solid var(--rust);
+    background: transparent; color: var(--rust);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    letter-spacing: 0.04em;
+  }
+  .select-btn:hover, .plan-card.selected .select-btn {
+    background: var(--rust); color: white;
+  }
+
+  /* BOOKING FORM */
+  .form-wrap {
+    background: white; border-radius: 20px;
+    padding: 44px; box-shadow: 0 4px 24px rgba(30,26,22,0.1);
+    max-width: 680px;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  @media(max-width:600px){ .form-row { grid-template-columns: 1fr; } }
+  .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+  .form-group label {
+    font-size: 0.8rem; font-weight: 600;
+    color: var(--brown); letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .form-group input, .form-group select {
+    padding: 13px 16px; border-radius: 10px;
+    border: 2px solid var(--warm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem; color: var(--charcoal);
+    background: var(--cream); transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--rust); background: white; }
+  .form-group input.error, .form-group select.error { border-color: #e03; }
+
+  .pref-group { display: flex; gap: 12px; }
+  .pref-btn {
+    flex: 1; padding: 13px;
+    border: 2px solid var(--warm);
+    border-radius: 10px; background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+    color: var(--brown);
+  }
+  .pref-btn:hover { border-color: var(--rust-light); }
+  .pref-btn.active { background: var(--rust); border-color: var(--rust); color: white; }
+
+  .selected-plan-badge {
+    background: var(--warm); border-radius: 10px;
+    padding: 14px 18px; margin-bottom: 20px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .selected-plan-badge .badge-label { font-size: 0.8rem; color: var(--muted); }
+  .selected-plan-badge .badge-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; color: var(--charcoal);
+  }
+  .selected-plan-badge .badge-price { font-weight: 700; color: var(--rust); font-size: 1.1rem; }
+
+  .submit-btn {
+    width: 100%; padding: 16px;
+    background: var(--rust); color: white;
+    border: none; border-radius: 12px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; cursor: pointer;
+    transition: all 0.2s; letter-spacing: 0.03em;
+    margin-top: 8px;
+  }
+  .submit-btn:hover { background: var(--rust-dark); transform: translateY(-1px); }
+  .submit-btn:disabled { background: var(--muted); cursor: not-allowed; transform: none; }
+
+  .error-msg { color: #e03; font-size: 0.8rem; margin-top: 4px; }
+  .success-toast {
+    position: fixed; bottom: 30px; right: 30px;
+    background: var(--green); color: white;
+    padding: 16px 26px; border-radius: 14px;
+    font-weight: 600; font-size: 0.95rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    animation: slideIn 0.3s ease;
+    z-index: 9999;
+  }
+  @keyframes slideIn { from { transform: translateX(120%); opacity:0; } to { transform: none; opacity:1; } }
+
+  /* ADMIN */
+  .bookings-table { width: 100%; border-collapse: collapse; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 16px rgba(30,26,22,0.08); }
+  .bookings-table th {
+    background: var(--charcoal); color: var(--cream);
+    padding: 14px 18px; text-align: left;
+    font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase;
+    font-weight: 500;
+  }
+  .bookings-table td { padding: 14px 18px; border-bottom: 1px solid var(--warm); font-size: 0.9rem; }
+  .bookings-table tr:last-child td { border: none; }
+  .bookings-table tr:hover td { background: var(--cream); }
+
+  .status-badge {
+    display: inline-block; padding: 4px 12px;
+    border-radius: 12px; font-size: 0.75rem; font-weight: 600;
+  }
+  .status-badge.active { background: #e8f5eb; color: var(--green); }
+
+  .plan-chip {
+    display: inline-block; padding: 4px 12px;
+    border-radius: 12px; font-size: 0.8rem; font-weight: 500;
+  }
+  .plan-chip.basic { background: #fdf3e3; color: var(--gold); }
+  .plan-chip.healthy { background: #e8f5eb; color: var(--green); }
+  .plan-chip.choice { background: #fdeee9; color: var(--rust); }
+
+  .empty-state {
+    text-align: center; padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-state .emoji { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state p { font-size: 1rem; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+  .stat-card {
+    background: white; border-radius: 14px;
+    padding: 22px 24px; box-shadow: 0 2px 12px rgba(30,26,22,0.07);
+    border-left: 4px solid var(--rust);
+  }
+  .stat-card.green { border-left-color: var(--green); }
+  .stat-card.gold { border-left-color: var(--gold); }
+  .stat-val { font-size: 2rem; font-weight: 700; color: var(--charcoal); }
+  .stat-lbl { font-size: 0.8rem; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  footer {
+    background: var(--charcoal);
+    text-align: center; padding: 28px;
+    color: var(--muted); font-size: 0.85rem;
+    margin-top: 60px;
+  }
+  footer span { color: var(--rust-light); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Meal<span>Craft</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('menu')">Menu</button>
+    <button class="nav-tab" onclick="showTab('plans')">Plans</button>
+    <button class="nav-tab" onclick="showTab('book')">Book Now</button>
+    <button class="nav-tab" onclick="showTab('admin')">Admin</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Fresh, Curated Meals<br><em>Delivered Daily.</em></h1>
+  <p>Choose a plan. We handle breakfast, lunch & dinner — every day of the month.</p>
+</div>
+
+<!-- ══════════ MENU TAB ══════════ -->
+<div id="tab-menu" class="tab">
+  <div class="section">
+    <h2 class="section-title">Weekly Menu</h2>
+    <p class="section-sub">A look at what's on your plate this week.</p>
+    <div class="divider"></div>
+    <div class="day-tabs" id="dayTabs"></div>
+    <div class="meal-grid" id="mealGrid"></div>
+  </div>
+</div>
+
+<!-- ══════════ PLANS TAB ══════════ -->
+<div id="tab-plans" class="tab" style="display:none">
+  <div class="section">
+    <h2 class="section-title">Choose Your Plan</h2>
+    <p class="section-sub">All plans include breakfast, lunch & dinner. Cancel anytime.</p>
+    <div class="divider"></div>
+    <div class="plans-grid" id="plansGrid"></div>
+  </div>
+</div>
+
+<!-- ══════════ BOOK TAB ══════════ -->
+<div id="tab-book" class="tab" style="display:none">
+  <div class="section">
+    <h2 class="section-title">Book Your Plan</h2>
+    <p class="section-sub">Fill in your details and start enjoying meals from day one.</p>
+    <div class="divider"></div>
+    <div class="form-wrap">
+      <div id="selectedPlanBadge" class="selected-plan-badge" style="display:none">
+        <div>
+          <div class="badge-label">Selected Plan</div>
+          <div class="badge-name" id="badgeName">—</div>
+        </div>
+        <div class="badge-price" id="badgePrice">—</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="f-name" placeholder="e.g. Arjun Sharma" />
+          <div class="error-msg" id="err-name"></div>
+        </div>
+        <div class="form-group">
+          <label>Phone Number *</label>
+          <input type="tel" id="f-phone" placeholder="10-digit number" maxlength="10" />
+          <div class="error-msg" id="err-phone"></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Start Date *</label>
+          <input type="date" id="f-date" />
+          <div class="error-msg" id="err-date"></div>
+        </div>
+        <div class="form-group">
+          <label>Select Plan *</label>
+          <select id="f-plan">
+            <option value="">— Choose a Plan —</option>
+            <option value="Basic">Basic Plan — ₹2000/month</option>
+            <option value="Healthy">Healthy Plan — ₹3000/month</option>
+            <option value="Choice">Choice Plan — ₹4000/month</option>
+          </select>
+          <div class="error-msg" id="err-plan"></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Meal Preference *</label>
+        <div class="pref-group">
+          <button class="pref-btn" id="pref-veg" onclick="setPref('Veg')">🥦 Vegetarian</button>
+          <button class="pref-btn" id="pref-nonveg" onclick="setPref('Non-Veg')">🍗 Non-Vegetarian</button>
+        </div>
+        <div class="error-msg" id="err-pref"></div>
+      </div>
+      <button class="submit-btn" onclick="submitBooking()">🍽 Subscribe & Book Plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ADMIN TAB ══════════ -->
+<div id="tab-admin" class="tab" style="display:none">
+  <div class="section">
+    <h2 class="section-title">Admin Panel</h2>
+    <p class="section-sub">All subscriptions at a glance.</p>
+    <div class="divider"></div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val" id="stat-total">0</div><div class="stat-lbl">Total Bookings</div></div>
+      <div class="stat-card green"><div class="stat-val" id="stat-veg">0</div><div class="stat-lbl">Veg Subscribers</div></div>
+      <div class="stat-card gold"><div class="stat-val" id="stat-rev">₹0</div><div class="stat-lbl">Total Revenue</div></div>
+    </div>
+    <div id="bookingsList"></div>
+  </div>
+</div>
+
+<footer>Made with ❤ by <span>MealCraft</span> · Fresh meals, every day.</footer>
+
+<div id="toast" class="success-toast" style="display:none"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────
+const MENU = [
+  { day: 'Monday', meals: [
+    { type: 'Breakfast', name: 'Masala Oats Upma', pref: 'veg' },
+    { type: 'Lunch', name: 'Dal Tadka & Jeera Rice', pref: 'veg' },
+    { type: 'Dinner', name: 'Chicken Curry & Roti', pref: 'nonveg' },
+  ]},
+  { day: 'Tuesday', meals: [
+    { type: 'Breakfast', name: 'Aloo Paratha & Curd', pref: 'veg' },
+    { type: 'Lunch', name: 'Rajma Chawal', pref: 'veg' },
+    { type: 'Dinner', name: 'Egg Bhurji & Paratha', pref: 'nonveg' },
+  ]},
+  { day: 'Wednesday', meals: [
+    { type: 'Breakfast', name: 'Poha & Chai', pref: 'veg' },
+    { type: 'Lunch', name: 'Paneer Butter Masala & Naan', pref: 'veg' },
+    { type: 'Dinner', name: 'Fish Fry & Steamed Rice', pref: 'nonveg' },
+  ]},
+  { day: 'Thursday', meals: [
+    { type: 'Breakfast', name: 'Idli Sambar & Chutney', pref: 'veg' },
+    { type: 'Lunch', name: 'Chole Bhature', pref: 'veg' },
+    { type: 'Dinner', name: 'Mutton Keema & Pav', pref: 'nonveg' },
+  ]},
+  { day: 'Friday', meals: [
+    { type: 'Breakfast', name: 'Dosa & Coconut Chutney', pref: 'veg' },
+    { type: 'Lunch', name: 'Veg Biryani', pref: 'veg' },
+    { type: 'Dinner', name: 'Chicken Biryani', pref: 'nonveg' },
+  ]},
+  { day: 'Saturday', meals: [
+    { type: 'Breakfast', name: 'Methi Thepla & Pickle', pref: 'veg' },
+    { type: 'Lunch', name: 'Kadhi Pakoda & Rice', pref: 'veg' },
+    { type: 'Dinner', name: 'Butter Chicken & Butter Naan', pref: 'nonveg' },
+  ]},
+  { day: 'Sunday', meals: [
+    { type: 'Breakfast', name: 'Puri Bhaji', pref: 'veg' },
+    { type: 'Lunch', name: 'Palak Paneer & Missi Roti', pref: 'veg' },
+    { type: 'Dinner', name: 'Mutton Rogan Josh & Rice', pref: 'nonveg' },
+  ]},
+];
+
+const PLANS = [
+  {
+    id: 'Basic', icon: '🥗', name: 'Basic Plan', price: 2000, cssClass: 'basic',
+    features: ['3 meals/day', 'Standard menu', 'Veg & Non-Veg', 'Monthly billing', 'Email support'],
+    popular: false,
+  },
+  {
+    id: 'Healthy', icon: '💚', name: 'Healthy Plan', price: 3000, cssClass: 'healthy',
+    features: ['3 meals/day', 'Nutritionist-curated', 'Low-oil & high-protein', 'Monthly billing', 'Priority support'],
+    popular: true,
+  },
+  {
+    id: 'Choice', icon: '⭐', name: 'Choice Plan', price: 4000, cssClass: 'choice',
+    features: ['3 meals/day', 'Custom meal selection', 'Premium dishes', 'Monthly billing', 'Dedicated manager'],
+    popular: false,
+  },
+];
+
+// ── STATE ─────────────────────────────────────────────────────
+let currentDay = 0;
+let selectedPref = '';
+let bookings = JSON.parse(localStorage.getItem('mealcraft_bookings') || '[]');
+
+// ── MENU ──────────────────────────────────────────────────────
+function buildMenu() {
+  const tabs = document.getElementById('dayTabs');
+  tabs.innerHTML = '';
+  MENU.forEach((d, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'day-tab' + (i === 0 ? ' active' : '');
+    btn.textContent = d.day;
+    btn.onclick = () => selectDay(i, btn);
+    tabs.appendChild(btn);
+  });
+  renderMeals(0);
+}
+
+function selectDay(i, btn) {
+  currentDay = i;
+  document.querySelectorAll('.day-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMeals(i);
+}
+
+function renderMeals(i) {
+  const grid = document.getElementById('mealGrid');
+  grid.innerHTML = '';
+  MENU[i].meals.forEach(m => {
+    grid.innerHTML += `
+      <div class="meal-card ${m.type.toLowerCase()}">
+        <div class="meal-label">${m.type}</div>
+        <div class="meal-name">${m.name}</div>
+        <span class="meal-type ${m.pref}">${m.pref === 'veg' ? '🌿 Veg' : '🍗 Non-Veg'}</span>
+      </div>`;
+  });
+}
+
+// ── PLANS ─────────────────────────────────────────────────────
+function buildPlans() {
+  const grid = document.getElementById('plansGrid');
+  grid.innerHTML = '';
+  PLANS.forEach(p => {
+    grid.innerHTML += `
+      <div class="plan-card ${p.popular ? 'popular' : ''}" id="plan-card-${p.id}" onclick="selectPlan('${p.id}')">
+        <div class="plan-icon">${p.icon}</div>
+        <div class="plan-name">${p.name}</div>
+        <div class="plan-price">₹${p.price.toLocaleString()} <span>/month</span></div>
+        <ul class="plan-features">${p.features.map(f => `<li>${f}</li>`).join('')}</ul>
+        <button class="select-btn">Select Plan</button>
+      </div>`;
+  });
+}
+
+function selectPlan(id) {
+  document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('plan-card-' + id).classList.add('selected');
+  // pre-fill booking form
+  document.getElementById('f-plan').value = id;
+  updateBadge(id);
+}
+
+function updateBadge(id) {
+  const plan = PLANS.find(p => p.id === id);
+  if (!plan) { document.getElementById('selectedPlanBadge').style.display = 'none'; return; }
+  document.getElementById('selectedPlanBadge').style.display = 'flex';
+  document.getElementById('badgeName').textContent = plan.name;
+  document.getElementById('badgePrice').textContent = '₹' + plan.price.toLocaleString() + '/mo';
+}
+
+// ── BOOKING ───────────────────────────────────────────────────
+function setPref(val) {
+  selectedPref = val;
+  document.getElementById('pref-veg').classList.toggle('active', val === 'Veg');
+  document.getElementById('pref-nonveg').classList.toggle('active', val === 'Non-Veg');
+}
+
+document.getElementById('f-plan').addEventListener('change', function() {
+  updateBadge(this.value);
+});
+
+// Set min date to today
+window.addEventListener('DOMContentLoaded', () => {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('f-date').min = today;
+});
+
+function validate() {
+  let ok = true;
+  const clear = id => document.getElementById(id).textContent = '';
+  const err = (id, msg) => { document.getElementById(id).textContent = msg; ok = false; };
+
+  ['err-name','err-phone','err-date','err-plan','err-pref'].forEach(clear);
+
+  const name = document.getElementById('f-name').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  const date = document.getElementById('f-date').value;
+  const plan = document.getElementById('f-plan').value;
+
+  if (!name) err('err-name', 'Full name is required.');
+  if (!/^\d{10}$/.test(phone)) err('err-phone', 'Enter a valid 10-digit phone number.');
+  if (!date) err('err-date', 'Please select a start date.');
+  if (!plan) err('err-plan', 'Please select a plan.');
+  if (!selectedPref) err('err-pref', 'Please choose a meal preference.');
+
+  // Duplicate check
+  if (ok) {
+    const dup = bookings.find(b => b.phone === phone);
+    if (dup) { err('err-phone', 'A booking already exists for this phone number.'); ok = false; }
+  }
+  return ok;
+}
+
+function submitBooking() {
+  if (!validate()) return;
+  const plan = PLANS.find(p => p.id === document.getElementById('f-plan').value);
+  const booking = {
+    id: Date.now(),
+    name: document.getElementById('f-name').value.trim(),
+    phone: document.getElementById('f-phone').value.trim(),
+    date: document.getElementById('f-date').value,
+    plan: plan.id,
+    price: plan.price,
+    pref: selectedPref,
+    status: 'Active',
+    bookedAt: new Date().toLocaleDateString('en-IN'),
+  };
+  bookings.push(booking);
+  localStorage.setItem('mealcraft_bookings', JSON.stringify(bookings));
+
+  // Reset
+  ['f-name','f-phone','f-date'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-plan').value = '';
+  selectedPref = '';
+  document.getElementById('pref-veg').classList.remove('active');
+  document.getElementById('pref-nonveg').classList.remove('active');
+  document.getElementById('selectedPlanBadge').style.display = 'none';
+  document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+
+  toast('🎉 Booking confirmed! Enjoy your meals.');
+  renderAdmin();
+}
+
+// ── ADMIN ─────────────────────────────────────────────────────
+function renderAdmin() {
+  const total = bookings.length;
+  const veg = bookings.filter(b => b.pref === 'Veg').length;
+  const rev = bookings.reduce((s, b) => s + b.price, 0);
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-veg').textContent = veg;
+  document.getElementById('stat-rev').textContent = '₹' + rev.toLocaleString();
+
+  const wrap = document.getElementById('bookingsList');
+  if (!bookings.length) {
+    wrap.innerHTML = `<div class="empty-state"><div class="emoji">📋</div><p>No bookings yet. They'll appear here once users subscribe.</p></div>`;
+    return;
+  }
+  wrap.innerHTML = `
+    <table class="bookings-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Name</th><th>Phone</th><th>Plan</th>
+          <th>Preference</th><th>Start Date</th><th>Price</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${bookings.map((b, i) => `
+          <tr>
+            <td>${i+1}</td>
+            <td><strong>${b.name}</strong></td>
+            <td>${b.phone}</td>
+            <td><span class="plan-chip ${b.plan.toLowerCase()}">${b.plan}</span></td>
+            <td>${b.pref}</td>
+            <td>${b.date}</td>
+            <td>₹${b.price.toLocaleString()}</td>
+            <td><span class="status-badge active">${b.status}</span></td>
+          </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+// ── TABS ──────────────────────────────────────────────────────
+function showTab(name) {
+  ['menu','plans','book','admin'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = t === name ? 'block' : 'none';
+  });
+  document.querySelectorAll('.nav-tab').forEach((btn, i) => {
+    btn.classList.toggle('active', ['menu','plans','book','admin'][i] === name);
+  });
+  if (name === 'admin') renderAdmin();
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3500);
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+buildMenu();
+buildPlans();
+</script>
+</body>
+</html>
